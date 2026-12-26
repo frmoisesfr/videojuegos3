@@ -187,18 +187,30 @@ if (!quieto) mundo3d().catch(() => {});
 /* ---------- Carrusel de destacados ---------- */
 const activa = el => !el.closest('.diapo') || el.closest('.diapo').classList.contains('activa');
 {
-  const c = $('#carrusel'), ds = $$('.diapo', c), pt = $('#puntos'); let act = -1;
+  const sec = $('#destacados'), c = $('#carrusel'), ds = $$('.diapo', c), pt = $('#puntos');
+  // Con 3D gira en círculo; sin 3D es un carrusel que se desliza
+  const E = { act: 0, modo3d: false, alCambiar: null };
   pt.innerHTML = ds.map(d => `<button type="button" aria-pressed="false">${d.getAttribute('aria-label')}</button>`).join('');
-  const ir = i => { i = lim(i, 0, ds.length - 1); c.scrollTo({ left: ds[i].offsetLeft - (c.clientWidth - ds[i].offsetWidth) / 2, behavior: quieto ? 'auto' : 'smooth' }) };
+  E.pinta = () => {
+    ds.forEach((d, i) => { d.classList.toggle('activa', i === E.act); d.inert = E.modo3d && i !== E.act; if (E.modo3d) d.firstElementChild.removeAttribute('style') }); $$('button', pt).forEach((b, i) => b.setAttribute('aria-pressed', i === E.act));
+    $('#d-ant').disabled = !E.modo3d && !E.act; $('#d-sig').disabled = !E.modo3d && E.act === ds.length - 1; c.tabIndex = E.modo3d ? -1 : 0;
+  };
+  E.ir = i => {
+    if (E.modo3d) { i = (i + ds.length) % ds.length; if (i !== E.act) { E.act = i; E.pinta(); E.alCambiar?.() } return }
+    i = lim(i, 0, ds.length - 1); c.scrollTo({ left: ds[i].offsetLeft - (c.clientWidth - ds[i].offsetWidth) / 2, behavior: quieto ? 'auto' : 'smooth' });
+  };
   const mira = () => {
-    const m = c.scrollLeft + c.clientWidth / 2; let mejor = 0, dm = 1e9;
+    if (E.modo3d) return; const m = c.scrollLeft + c.clientWidth / 2; let mejor = 0, dm = 1e9;
     ds.forEach((d, i) => { const k = (d.offsetLeft + d.offsetWidth / 2 - m) / d.offsetWidth; if (Math.abs(k) < dm) { dm = Math.abs(k); mejor = i } if (!quieto) { const t = d.firstElementChild, v = lim(k, -1.2, 1.2); t.style.setProperty('--g', (Math.abs(v) < .01 ? 0 : -v * 34) + 'deg'); t.style.setProperty('--e', 1 - Math.abs(v) * .12); t.style.setProperty('--o', v > .01 ? '0%' : v < -.01 ? '100%' : '50%') } });
-    if (mejor !== act) { act = mejor; ds.forEach((d, i) => d.classList.toggle('activa', i === act)); $$('button', pt).forEach((b, i) => b.setAttribute('aria-pressed', i === act)); $('#d-ant').disabled = !act; $('#d-sig').disabled = act === ds.length - 1 }
+    E.act = mejor; E.pinta();
   };
   c.addEventListener('scroll', mira, { passive: true }); new ResizeObserver(mira).observe(c); mira();
-  $('#d-ant').onclick = () => ir(act - 1); $('#d-sig').onclick = () => ir(act + 1); $$('button', pt).forEach((b, i) => b.onclick = () => ir(i));
-  c.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && e.target === c) { e.preventDefault(); ir(act + d) } });
-  c.addEventListener('click', e => { const i = ds.indexOf(e.target.closest('.diapo')); if (i >= 0 && i !== act && !e.target.closest('a')) { e.preventDefault(); e.stopPropagation(); ir(i) } }, true);
+  $('#d-ant').onclick = () => E.ir(E.act - 1); $('#d-sig').onclick = () => E.ir(E.act + 1); $$('button', pt).forEach((b, i) => b.onclick = () => E.ir(i));
+  sec.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && (E.modo3d || e.target === c)) { e.preventDefault(); E.ir(E.act + d) } });
+  c.addEventListener('click', e => { if (E.modo3d) return; const i = ds.indexOf(e.target.closest('.diapo')); if (i >= 0 && i !== E.act && !e.target.closest('a')) { e.preventDefault(); e.stopPropagation(); E.ir(i) } }, true);
+  let x0, y0; sec.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: true });
+  sec.addEventListener('touchend', e => { if (!E.modo3d) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy)) E.ir(E.act + (dx < 0 ? 1 : -1)) });
+  if (!quieto) import('./arcade3d.js?v=7').then(m => m.default({ bucle, lim, esOscuro, salida, estado: E })).catch(e => console.warn('Sin recreativas 3D:', e));
 }
 
 /* ---------- Photon Lab: puzle de espejos ---------- */
@@ -420,11 +432,19 @@ function abrirFicha(id) {
   }
 }
 
-/* ---------- Sobre mí: escenas 3D ---------- */
-if (!quieto) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); import('./sobre3d.js?v=6').then(m => m.default({ bucle, lim, esOscuro })).catch(() => {}) } }, { rootMargin: '900px' }).observe($('#sobre-mi'));
-{
-  // Los hitos se encienden al llegar a ellos
-  const ls = $$('#trayectoria li'); if (quieto) ls.forEach(l => l.classList.add('ya')); else bucle($('#trayectoria'), () => ls.forEach(l => { const b = l.getBoundingClientRect(); l.classList.toggle('ya', b.top + b.height / 2 < innerHeight * .68) }));
+/* ---------- Sobre mí ---------- */
+$('#n-juegos').textContent = JUEGOS.length;
+new IntersectionObserver((e, o) => {
+  if (!e[0].isIntersecting) return; o.disconnect();
+  import('./figuras.js?v=7').then(({ pixeles }) => {
+    $$('#habilidades li').forEach(l => l.innerHTML = `<span>${pixeles(l.dataset.f)}${l.textContent}</span>`);
+    if (!quieto) return import('./sobre3d.js?v=7').then(m => m.default({ bucle, lim, esOscuro }));
+  }).catch(e => { document.documentElement.classList.remove('sobre3d'); console.warn('Sin escenas 3D:', e) });
+}, { rootMargin: '1400px' }).observe($('#sobre-mi'));
+if (!quieto) {
+  // Las cifras cuentan hasta su valor al aparecer
+  const c = $('#cifras'); let k = 0; const ns = $$('b', c).map(b => [b, +b.textContent]);
+  new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); const t0 = performance.now(), paso = t => { k = lim((t - t0) / 1300, 0, 1); ns.forEach(([b, n]) => b.textContent = Math.round(n * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(paso) }; requestAnimationFrame(paso) }, { threshold: .6 }).observe(c);
 }
 
 /* ---------- Enlaces antiguos que siguen funcionando ---------- */
