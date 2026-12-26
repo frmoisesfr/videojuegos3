@@ -1,7 +1,7 @@
 // «Juegos destacados»: tres máquinas recreativas en 3D. El minijuego activo es HTML de verdad,
 // colocado sobre la pantalla de su máquina con la misma perspectiva, así que se puede jugar.
-import * as T from './lib/three.js';
-import { redonda, lambert, luces, azar, vivo, mezcla, suave } from './kit3d.js?v=8';
+import * as T from './lib/three.js?v=9';
+import { redonda, lambert, luces, azar, vivo, mezcla, suave } from './kit3d.js?v=9';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const MAQ = [

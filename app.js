@@ -92,7 +92,7 @@ const salida = () => { const p = $('.portada'), r = p.offsetHeight - innerHeight
 
 /* ---------- Mundo de cubos con three.js ---------- */
 async function mundo3d() {
-  const T = await import('./lib/three.js'), lienzo = $('#mundo'), esc = $('.escena');
+  const T = await import('./lib/three.js?v=9'), lienzo = $('#mundo'), esc = $('.escena');
   const r = new T.WebGLRenderer({ canvas: lienzo, alpha: true, antialias: true, powerPreference: 'high-performance' });
   r.setClearColor(0, 0);
   const escena = new T.Scene(), ALTO = 10, FOV = 30, D = ALTO / 2 / Math.tan(FOV * Math.PI / 360), cam = new T.PerspectiveCamera(FOV, 1, .1, 80);
@@ -210,7 +210,7 @@ const activa = el => !el.closest('.diapo') || el.closest('.diapo').classList.con
   c.addEventListener('click', e => { if (E.modo3d) return; const i = ds.indexOf(e.target.closest('.diapo')); if (i >= 0 && i !== E.act && !e.target.closest('a')) { e.preventDefault(); e.stopPropagation(); E.ir(i) } }, true);
   let x0, y0; sec.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: true });
   sec.addEventListener('touchend', e => { if (!E.modo3d) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy)) E.ir(E.act + (dx < 0 ? 1 : -1)) });
-  if (!quieto) import('./arcade3d.js?v=8').then(m => m.default({ bucle, lim, esOscuro, salida, estado: E })).catch(e => console.warn('Sin recreativas 3D:', e));
+  if (!quieto) import('./arcade3d.js?v=9').then(m => m.default({ bucle, lim, esOscuro, salida, estado: E })).catch(e => console.warn('Sin recreativas 3D:', e));
 }
 
 /* ---------- Photon Lab: puzle de espejos ---------- */
@@ -427,8 +427,8 @@ function abrirFicha(id) {
   $('#lecciones').innerHTML = Object.entries(L).map(([id, t]) => { const j = por(id); return `<article><img src="${M}${j.capturas[0]}" alt="Captura de ${j.nombre}" loading="lazy" width="1480" height="925"><h4>${t}</h4><p>Con el proyecto ${j.nombre}</p><a href="${j.tutorial}" target="_blank" rel="noopener" aria-label="Ver tutoriales de ${j.nombre}">Ver tutoriales</a><a href="${j.url}" target="_blank" rel="noopener" aria-label="Probar ${j.nombre}">Probar</a></article>` }).join('');
   const c = $('#cine'), v = $('#viaje');
   if (!quieto) {
-    bucle(c, () => { const p = lim(-c.getBoundingClientRect().top / (c.offsetHeight - innerHeight), 0, 1), s = p * p * (3 - 2 * p); c.style.setProperty('--z', (1 - s * .4).toFixed(4)); c.style.setProperty('--r', s * 60 + 'px') });
     new IntersectionObserver(e => e[0].isIntersecting ? v.play().catch(() => {}) : v.pause()).observe(c);
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); import('./academia3d.js?v=9').then(m => m.default({ bucle, lim, esOscuro })).catch(e => { c.classList.remove('particulas'); console.warn('Sin efecto de partículas:', e) }) } }, { rootMargin: '1600px' }).observe(c);
   }
 }
 
@@ -436,10 +436,7 @@ function abrirFicha(id) {
 $('#n-juegos').textContent = JUEGOS.length;
 new IntersectionObserver((e, o) => {
   if (!e[0].isIntersecting) return; o.disconnect();
-  import('./figuras.js?v=8').then(({ pixeles }) => {
-    $$('#habilidades li').forEach(l => l.innerHTML = `<span>${pixeles(l.dataset.f)}${l.textContent}</span>`);
-    if (!quieto) return import('./sobre3d.js?v=8').then(m => m.default({ bucle, lim, esOscuro }));
-  }).catch(e => { document.documentElement.classList.remove('sobre3d'); console.warn('Sin escenas 3D:', e) });
+  if (!quieto) import('./sobre3d.js?v=9').then(m => m.default({ bucle, lim, esOscuro })).catch(e => { document.documentElement.classList.remove('sobre3d'); console.warn('Sin escenas 3D:', e) });
 }, { rootMargin: '1400px' }).observe($('#sobre-mi'));
 if (!quieto) {
   // Las cifras cuentan hasta su valor al aparecer
