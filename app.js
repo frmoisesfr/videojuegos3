@@ -1,6 +1,10 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const M = './media/', PROPIOS = JUEGOS.filter(j => j.propio), por = id => JUEGOS.find(j => j.id === id);
+const luc = n => `<svg aria-hidden="true"><use href="#l-${n}"/></svg>`;
+// Nombre en dos tonos, como en el logotipo
+const CORTE = { bitrush: ['Bit', 'Rush'], ollietap: ['Ollie', 'Tap'], pcbuilder: ['PC Builder ', 'Cards'] };
+const dosTonos = j => { const [x, y] = CORTE[j.id] ?? [j.nombre.slice(0, j.nombre.indexOf(' ') + 1), j.nombre.slice(j.nombre.indexOf(' ') + 1)]; return `${x.toUpperCase()}<em>${y.toUpperCase()}</em>` };
 const ico = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`, lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem('mfr.' + k) ?? 'null') ?? d } catch { return d } };
 const guardar = (k, v) => { try { localStorage.setItem('mfr.' + k, JSON.stringify(v)) } catch {} };
@@ -17,6 +21,10 @@ function bucle(el, dibuja) {
 }
 const capas = (j, s = '-s') => `<img class="capa" src="${M}${j.id}-fondo${s}.webp" alt="" loading="lazy" decoding="async"><img class="capa" src="${M}${j.id}-figura${s}.webp" alt="" loading="lazy" decoding="async">`;
 
+const esOscuro = () => document.documentElement.classList.contains('oscuro');
+const portada = { i: 0, cambio: null };
+// Avance de 0 a 1 mientras la portada se deshace
+const salida = () => { const p = $('.portada'), r = p.offsetHeight - innerHeight; return r > 40 ? lim(scrollY / r, 0, 1) : 0 };
 /* ---------- Barra ---------- */
 {
   const nav = $('#menu'), b = $('#abrir-menu'), q = $('#quieto');
@@ -24,36 +32,46 @@ const capas = (j, s = '-s') => `<img class="capa" src="${M}${j.id}-fondo${s}.web
   b.onclick = () => abrir(!nav.classList.contains('abierto'));
   nav.addEventListener('click', e => e.target.closest('a') && abrir(false));
   document.addEventListener('keydown', e => e.key === 'Escape' && abrir(false));
-  q.setAttribute('aria-pressed', quieto);
+  const boton = (b, icono, t) => { b.innerHTML = luc(icono); b.title = t; b.setAttribute('aria-label', t) };
+  boton(q, quieto ? 'calma' : 'mueve', quieto ? 'Activar las animaciones' : 'Reducir movimiento');
   q.onclick = () => { guardar('ligero', !quieto); location.reload() };
+  const raiz = document.documentElement, pintaTema = () => {
+    const o = raiz.classList.contains('oscuro'); boton($('#tema'), o ? 'sol' : 'luna', o ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+    $('meta[name=theme-color]').content = o ? '#090a10' : '#f6f7fc'; document.dispatchEvent(new Event('tema'));
+  };
+  $('#tema').onclick = () => { guardar('claro', !raiz.classList.toggle('oscuro')); pintaTema() };
+  pintaTema();
   const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('a', nav).forEach(a => a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')) }), { rootMargin: '-45% 0px -50%' });
-  ['inicio', 'novedades', 'explorar', 'beta-testers', 'academia', 'sobre-mi'].forEach(i => obs.observe(document.getElementById(i)));
+  ['inicio', 'destacados', 'explorar', 'beta-testers', 'academia', 'sobre-mi'].forEach(i => obs.observe(document.getElementById(i)));
 }
 
 /* ---------- Portada ---------- */
-const portada = { i: 0, cambio: null };
 {
   const minis = $('#minis'), tit = $('#titular'), DUR = 8;
-  minis.innerHTML = PROPIOS.map(j => `<button type="button" aria-label="${j.nombre}" aria-pressed="false" style="--f:${j.foco};--c:${j.color}">${capas(j)}<i></i></button>`).join('');
+  minis.innerHTML = PROPIOS.map(j => `<button type="button" aria-label="${j.nombre}" aria-pressed="false" style="--f:${j.foco}"><span class="foto">${capas(j)}<i></i></span><span>${j.nombre}</span></button>`).join('');
   const bs = $$('button', minis); let t = 0, auto = !quieto, encima = false;
+  const CLAROS = { bitrush: '#5033c1', musical: '#8d247a', ollietap: '#9e4404', leyenda: '#b52f1c', pcbuilder: '#006485', gravity: '#0a56b8', echo: '#00647e', photon: '#7a5200' };
+  const pintaAcento = () => { const j = PROPIOS[portada.i]; tit.style.setProperty('--acento', esOscuro() ? j.color : CLAROS[j.id] ?? 'var(--active)') };
+  document.addEventListener('tema', pintaAcento);
   function pon(i, usuario) {
     i = (i + PROPIOS.length) % PROPIOS.length;
     const j = PROPIOS[i], ant = portada.i; portada.i = i; t = 0;
-    bs.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.lastElementChild.style.transform = '' });
+    bs.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); $('i', b).style.transform = '' });
     minis.scrollTo({ left: bs[i].offsetLeft - minis.clientWidth / 2 + bs[i].clientWidth / 2, behavior: quieto ? 'auto' : 'smooth' });
     const texto = () => {
-      $('#h-nombre').textContent = j.nombre; $('#h-resumen').textContent = j.resumen;
-      $('#h-jugar').href = j.url; $('#h-jugar').style.setProperty('--b', j.color); $('#h-jugar').setAttribute('aria-label', 'Jugar a ' + j.nombre);
+      $('#h-nombre').innerHTML = dosTonos(j); pintaAcento(); $('#h-resumen').textContent = j.resumen;
+      $('#h-jugar').href = j.url; $('#h-jugar').setAttribute('aria-label', 'Jugar a ' + j.nombre);
       tit.classList.remove('cambia');
     };
     if (ant === i && !usuario) return texto();
     if (ant === i) return;
     if (quieto) texto(); else { tit.classList.add('cambia'); setTimeout(texto, 330) }
-    const r = $('#respaldo'); r.style.setProperty('--f', j.foco); r.style.setProperty('--base', j.base);
+    const r = $('#respaldo'); r.style.setProperty('--f', j.foco);
     $('.fondo', r).src = `${M}${j.id}-fondo.webp`; $('.figura', r).src = `${M}${j.id}-figura.webp`;
     portada.cambio?.(j);
   }
   bs.forEach((b, i) => b.onclick = () => pon(i, true));
+  $('#h-ant').onclick = () => pon(portada.i - 1, true); $('#h-sig').onclick = () => pon(portada.i + 1, true);
   minis.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pon(portada.i + d, true); bs[portada.i].focus() } });
   const p = $('#pausa'), pinta = () => { $('use', p).setAttribute('href', auto ? '#i-pausa' : '#i-play'); p.setAttribute('aria-label', auto ? 'Pausar el pase automático' : 'Reanudar el pase automático') };
   p.onclick = () => { auto = !auto; pinta() }; pinta();
@@ -61,13 +79,14 @@ const portada = { i: 0, cambio: null };
   $('#h-ficha').onclick = () => abrirFicha(PROPIOS[portada.i].id);
   // Deslizar con el dedo
   let x0, y0; const esc = $('.escena');
-  esc.addEventListener('touchstart', e => { x0 = e.target.closest('.tira') ? null : e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: true });
+  esc.addEventListener('touchstart', e => { x0 = e.target.closest('.selector') ? null : e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: true });
   esc.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) pon(portada.i + (dx < 0 ? 1 : -1), true) });
   pon(0);
   if (!quieto) bucle(esc, dt => {
-    const s = lim(scrollY / (innerHeight * .55), 0, 1); $('.portada-ui').style.opacity = 1 - s * 1.6; $('.velo').style.opacity = 1 - s;
-    $('.portada-ui').style.visibility = s > .62 ? 'hidden' : '';
-    if (auto && !encima && s < .1 && !$('#ficha').open) { t += dt; bs[portada.i].lastElementChild.style.transform = `scaleX(${lim(t / DUR, 0, 1)})`; if (t > DUR) pon(portada.i + 1) }
+    const s = salida(); $('.portada-ui').style.opacity = $('.velo').style.opacity = 1 - lim(s * 3.2, 0, 1); $('#respaldo').style.opacity = 1 - s;
+    $$('.flecha').forEach(f => { f.style.opacity = 1 - lim(s * 2.5, 0, 1); f.style.visibility = s > .4 ? 'hidden' : '' });
+    $('.portada-ui').style.visibility = s > .32 ? 'hidden' : ''; esc.style.visibility = s >= .995 ? 'hidden' : ''; esc.style.pointerEvents = s > .3 ? 'none' : '';
+    if (auto && !encima && s < .1 && !$('#ficha').open) { t += dt; $('i', bs[portada.i]).style.transform = `scaleX(${lim(t / DUR, 0, 1)})`; if (t > DUR) pon(portada.i + 1) }
   });
 }
 
@@ -81,9 +100,9 @@ async function mundo3d() {
   const tex = n => cache[n] ??= new Promise((ok, no) => carga.load(M + n + '.webp', t => { t.colorSpace = T.NoColorSpace; t.minFilter = T.LinearFilter; t.generateMipmaps = false; r.initTexture(t); ok(t) }, undefined, no));
   const par = j => Promise.all([tex(j.id + '-fondo'), tex(j.id + '-figura')]);
   const v4 = () => ({ value: new T.Vector4() }), col = h => new T.Vector3(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
-  const U = { tA: { value: null }, tB: { value: null }, cA: { value: null }, cB: { value: null }, fA: v4(), fB: v4(), gA: v4(), gB: v4(), bA: { value: col('#0a0a2c') }, bB: { value: col('#0a0a2c') },
+  const U = { tA: { value: null }, tB: { value: null }, cA: { value: null }, cB: { value: null }, fA: v4(), fB: v4(), gA: v4(), gB: v4(), bA: { value: col('#f6f7fc') },
     uP: { value: 0 }, uS: { value: 0 }, uT: { value: 0 }, uM: { value: new T.Vector3(0, 0, 0) }, uO: { value: new T.Vector2() }, uOnda: { value: new T.Vector3(0, 0, 9) }, uDiag: { value: 1 }, uCelda: { value: .3 }, uVert: { value: 0 }, uC: { value: col('#c1ff46') }, uPx: { value: 1 } };
-  const comun = `uniform sampler2D tA,tB,cA,cB;uniform vec4 fA,fB,gA,gB;uniform vec3 bA,bB,uM,uOnda,uC;uniform vec2 uO;uniform float uP,uS,uT,uDiag,uCelda,uVert,uPx;
+  const comun = `uniform sampler2D tA,tB,cA,cB;uniform vec4 fA,fB,gA,gB;uniform vec3 bA,uM,uOnda,uC;uniform vec2 uO;uniform float uP,uS,uT,uDiag,uCelda,uVert,uPx;
   vec2 enc(vec2 p,vec4 f){return vec2((p.x-f.x)/f.z,1.-(f.y-p.y)/f.w);}
   float azar(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}`;
   const matMuro = new T.ShaderMaterial({ uniforms: U, transparent: false,
@@ -104,7 +123,7 @@ async function mundo3d() {
       gl_Position=projectionMatrix*viewMatrix*vec4(c+p,1.);}`,
     fragmentShader: comun + `varying vec2 vP;varying float vLado,vMez,vLuz;
     vec3 tono(sampler2D t,vec4 f,vec3 b){vec2 u=enc(vP,f);vec3 c=texture2D(t,clamp(u,.001,.999)).rgb;return mix(c,b,uVert*(1.-smoothstep(0.,.4,u.y)));}
-    void main(){vec3 c=mix(tono(tA,fA,bA),tono(tB,fB,bB),step(.5,vMez));gl_FragColor=vec4(c*vLuz,1.);}` });
+    void main(){vec3 c=mix(tono(tA,fA,bA),tono(tB,fB,bA),step(.5,vMez));gl_FragColor=vec4(c*vLuz,1.);}` });
   // Personaje recortado: flota por delante y se disuelve en píxeles al cambiar
   const ZF = 2.6, matFig = new T.ShaderMaterial({ uniforms: U, transparent: true, depthTest: false, depthWrite: false,
     vertexShader: comun + `varying vec2 vP;uniform vec2 uV;void main(){vP=position.xy;float e=${((D - ZF) / D).toFixed(5)};float s=1.+uS*uS*1.6;gl_Position=projectionMatrix*viewMatrix*vec4(position.xy*e*s,${ZF}+uS*3.,1.);}`,
@@ -133,16 +152,17 @@ async function mundo3d() {
     g.setAttribute('iPos', new T.InstancedBufferAttribute(a, 2)); g.setAttribute('iRnd', new T.InstancedBufferAttribute(b, 3));
     muro = new T.InstancedMesh(g, matMuro, n); muro.frustumCulled = false; fig = new T.Mesh(new T.PlaneGeometry(W * 1.2, ALTO * 1.1), matFig); fig.frustumCulled = false; fig.renderOrder = 2; escena.add(muro, fig);
   }
-  const [f0, c0] = await par(actual); U.tA.value = U.tB.value = f0; U.cA.value = U.cB.value = c0; U.bA.value = U.bB.value = col(actual.base); U.uC.value = col(actual.color); medir();
+  const [f0, c0] = await par(actual); U.tA.value = U.tB.value = f0; U.cA.value = U.cB.value = c0;  U.uC.value = col(actual.color); medir();
   new ResizeObserver(medir).observe(esc);
   async function cambia(j) {
     const [f, c] = await par(j); if (PROPIOS[portada.i] !== j) return;
-    if (prog) { U.tA.value = U.tB.value; U.cA.value = U.cB.value; U.bA.value = U.bB.value; U.fA.value.copy(U.fB.value); U.gA.value.copy(U.gB.value); actual = cola }
-    cola = j; U.tB.value = f; U.cB.value = c; U.bB.value = col(j.base); encaje(j, U.fB, U.gB); U.uC.value = col(j.color); U.uP.value = 0; prog = true;
+    if (prog) { U.tA.value = U.tB.value; U.cA.value = U.cB.value; U.fA.value.copy(U.fB.value); U.gA.value.copy(U.gB.value); actual = cola }
+    cola = j; U.tB.value = f; U.cB.value = c; encaje(j, U.fB, U.gB); U.uC.value = col(j.color); U.uP.value = 0; prog = true;
     U.uO.value.set(W * .22 * (Math.random() < .5 ? -1 : 1), (Math.random() - .5) * 6);
     par(PROPIOS[(portada.i + 1) % PROPIOS.length]);
   }
   portada.cambio = cambia;
+  const tema = () => U.bA.value = col(esOscuro() ? '#090a10' : '#f6f7fc'); document.addEventListener('tema', tema); tema();
   let mx = 0, my = 0, cx = 0, cy = 0, hov = 0; const mundo = e => { const b = esc.getBoundingClientRect(); return [(e.clientX - b.left) / b.width - .5, .5 - (e.clientY - b.top) / b.height] };
   esc.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return;[mx, my] = mundo(e); hov = 1 });
   esc.addEventListener('pointerleave', () => { hov = 0; mx = my = 0 });
@@ -151,8 +171,9 @@ async function mundo3d() {
   lienzo.addEventListener('webglcontextlost', () => document.documentElement.classList.remove('con3d'));
   let listo = false;
   bucle(esc, (dt, t) => {
-    U.uT.value = t % 1000; U.uS.value = lim(scrollY / (innerHeight * .55), 0, 1);
-    if (prog) { U.uP.value += dt / 1.5; if (U.uP.value >= 1) { U.uP.value = 0; prog = false; actual = cola; U.tA.value = U.tB.value; U.cA.value = U.cB.value; U.bA.value = U.bB.value; U.fA.value.copy(U.fB.value); U.gA.value.copy(U.gB.value) } }
+    const s = salida(); if (s >= 1) return;
+    U.uT.value = t % 1000; U.uS.value = s;
+    if (prog) { U.uP.value += dt / 1.5; if (U.uP.value >= 1) { U.uP.value = 0; prog = false; actual = cola; U.tA.value = U.tB.value; U.cA.value = U.cB.value; U.fA.value.copy(U.fB.value); U.gA.value.copy(U.gB.value) } }
     U.uOnda.value.z += dt;
     const q = 1 - Math.exp(-dt * 4), qx = hov || mx ? mx : Math.sin(t * .4) * .18; cx += (qx - cx) * q; cy += (my - cy) * q;
     const m = U.uM.value; m.x += (mx * W - m.x) * q * 1.6; m.y += (my * ALTO - m.y) * q * 1.6; m.z += (hov - m.z) * q;
@@ -162,6 +183,23 @@ async function mundo3d() {
   setTimeout(() => par(PROPIOS[(portada.i + 1) % PROPIOS.length]), 1200);
 }
 if (!quieto) mundo3d().catch(() => {});
+
+/* ---------- Carrusel de destacados ---------- */
+const activa = el => !el.closest('.diapo') || el.closest('.diapo').classList.contains('activa');
+{
+  const c = $('#carrusel'), ds = $$('.diapo', c), pt = $('#puntos'); let act = -1;
+  pt.innerHTML = ds.map(d => `<button type="button" aria-pressed="false">${d.getAttribute('aria-label')}</button>`).join('');
+  const ir = i => { i = lim(i, 0, ds.length - 1); c.scrollTo({ left: ds[i].offsetLeft - (c.clientWidth - ds[i].offsetWidth) / 2, behavior: quieto ? 'auto' : 'smooth' }) };
+  const mira = () => {
+    const m = c.scrollLeft + c.clientWidth / 2; let mejor = 0, dm = 1e9;
+    ds.forEach((d, i) => { const k = (d.offsetLeft + d.offsetWidth / 2 - m) / d.offsetWidth; if (Math.abs(k) < dm) { dm = Math.abs(k); mejor = i } if (!quieto) { const t = d.firstElementChild, v = lim(k, -1.2, 1.2); t.style.setProperty('--g', (Math.abs(v) < .01 ? 0 : -v * 34) + 'deg'); t.style.setProperty('--e', 1 - Math.abs(v) * .12); t.style.setProperty('--o', v > .01 ? '0%' : v < -.01 ? '100%' : '50%') } });
+    if (mejor !== act) { act = mejor; ds.forEach((d, i) => d.classList.toggle('activa', i === act)); $$('button', pt).forEach((b, i) => b.setAttribute('aria-pressed', i === act)); $('#d-ant').disabled = !act; $('#d-sig').disabled = act === ds.length - 1 }
+  };
+  c.addEventListener('scroll', mira, { passive: true }); new ResizeObserver(mira).observe(c); mira();
+  $('#d-ant').onclick = () => ir(act - 1); $('#d-sig').onclick = () => ir(act + 1); $$('button', pt).forEach((b, i) => b.onclick = () => ir(i));
+  c.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && e.target === c) { e.preventDefault(); ir(act + d) } });
+  c.addEventListener('click', e => { const i = ds.indexOf(e.target.closest('.diapo')); if (i >= 0 && i !== act && !e.target.closest('a')) { e.preventDefault(); e.stopPropagation(); ir(i) } }, true);
+}
 
 /* ---------- Photon Lab: puzle de espejos ---------- */
 {
@@ -193,7 +231,7 @@ if (!quieto) mundo3d().catch(() => {});
     rs.forEach((p, i) => p.setAttribute('fill', dan.has(i) ? rec[i][2] : '#26345f'));
     espejos.forEach((e, i) => $('#giro' + i, s).style.transform = `rotate(${e.g}deg)`);
     const g = dan.size === 3; sec.classList.toggle('gana', g);
-    if (g !== ganado || dan.size) $('#foton-estado').textContent = g ? '¡Energía restaurada! En el juego completo te esperan más piezas.' : dan.size ? `Receptores encendidos: ${dan.size} de 3.` : 'Toca los espejos para girarlos y enciende los tres receptores.';
+    if (g !== ganado || dan.size) $('#foton-estado').textContent = g ? '¡Energía restaurada! En el juego completo te esperan más piezas.' : dan.size ? `Receptores encendidos: ${dan.size} de 3.` : 'Pruébalo: toca los espejos para girarlos y enciende los tres receptores.';
     ganado = g;
   }
   const gira = el => { const e = espejos[el.dataset.i]; e.g += 90; e.o = e.o === '/' ? '\\' : '/'; traza() };
@@ -238,7 +276,7 @@ if (!quieto) mundo3d().catch(() => {});
     chispas = chispas.filter(p => { p.t -= dt; p.x += Math.cos(p.a) * p.v * dt - v * dt * .5; p.y += Math.sin(p.a) * p.v * dt; g.fillStyle = '#fff'; g.globalAlpha = Math.max(0, p.t * 2); g.fillRect(p.x - 4, p.y - 4, 8, 8); g.globalAlpha = 1; return p.t > 0 });
   }
   bt.forEach((b, i) => b.onclick = () => { pon(i); if (quieto) setTimeout(() => pinta(0), 300) }); marca();
-  cv.addEventListener('pointerdown', () => giro(true)); $('#girar').onclick = () => giro(true);
+  cv.addEventListener('pointerdown', e => e.pointerType !== 'touch' && activa(cv) && giro(true)); cv.addEventListener('click', e => e.pointerType === 'touch' && activa(cv) && giro(true)); $('#girar').onclick = () => giro(true);
   new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); pon(0); medir(); y = H - H * .15 - H * .19; new ResizeObserver(medir).observe(cv);
     if (quieto) { cosas = [{ t: 'p', l: 1, x: W * .6 }, { t: 'c', l: -1, x: W * .6 }, { t: 'c', l: -1, x: W * .7 }]; [robot, pin, cris, ...MU[0].k, MU[0].s, MU[0].l].forEach(i => i.addEventListener('load', () => pinta(0))); cv.addEventListener('pointerdown', () => { y = lado > 0 ? H - H * .15 - H * .19 : H * .15; rot = lado > 0 ? 0 : Math.PI; pinta(0) }); $('#girar').addEventListener('click', () => { y = lado > 0 ? H - H * .15 - H * .19 : H * .15; rot = lado > 0 ? 0 : Math.PI; pinta(0) }) }
     else bucle(cv, pinta) }, { rootMargin: '900px' }).observe(cv);
@@ -246,19 +284,18 @@ if (!quieto) mundo3d().catch(() => {});
 
 /* ---------- Echo Runner: laberinto a oscuras ---------- */
 {
-  const sec = $('#eco'), cv = $('#laberinto'), g = cv.getContext('2d'), muros = document.createElement('canvas'), masc = document.createElement('canvas'), mg = masc.getContext('2d'), sala = $('#sala');
+  const sec = $('#eco'), cv = $('#laberinto'), g = cv.getContext('2d'), muros = document.createElement('canvas'), masc = document.createElement('canvas'), mg = masc.getContext('2d');
   const cristal = new Image(); cristal.src = M + 'eco-cristal.webp';
   let W, H, T, C, F, m, ox, oy, ecos = [], cris = [], caza = [], raton = null, tAuto = .5, luz = 0, tocado = false;
   const S = (x, y) => m[y]?.[x] ?? 1, cen = ([x, y]) => [ox + (x + .5) * T, oy + (y + .5) * T];
   function crear() {
     const w = sec.clientWidth, h = sec.clientHeight; if (w === W && Math.abs(h - H) < 4) return; W = w; H = h;
     const d = Math.min(devicePixelRatio, 1.5); cv.width = muros.width = W * d; cv.height = muros.height = H * d; masc.width = W / 4; masc.height = H / 4; g.setTransform(d, 0, 0, d, 0, 0);
-    T = W < 700 ? 40 : 58; C = Math.ceil(W / T / 2) * 2 + 1; F = Math.ceil(H / T / 2) * 2 + 1; ox = (W - C * T) / 2; oy = (H - F * T) / 2;
+    T = W < 560 ? 36 : 50; C = Math.ceil(W / T / 2) * 2 + 1; F = Math.ceil(H / T / 2) * 2 + 1; ox = (W - C * T) / 2; oy = (H - F * T) / 2;
     m = Array.from({ length: F }, () => Array(C).fill(1)); const pila = [[1, 1]]; m[1][1] = 0;
     while (pila.length) { const [x, y] = pila.at(-1), op = [[2, 0], [-2, 0], [0, 2], [0, -2]].filter(([a, b]) => x + a > 0 && y + b > 0 && x + a < C - 1 && y + b < F - 1 && m[y + b][x + a]); if (!op.length) { pila.pop(); continue } const [a, b] = op[Math.random() * op.length | 0]; m[y + b / 2][x + a / 2] = m[y + b][x + a] = 0; pila.push([x + a, y + b]) }
     for (let k = 0; k < C * F / 14; k++) { const x = 1 + (Math.random() * (C - 2) | 0), y = 1 + (Math.random() * (F - 2) | 0); m[y][x] = 0 }
-    const a = sec.getBoundingClientRect(), b = sala.getBoundingClientRect(), L = b.left - a.left - 22, R = b.right - a.left + 22, A = b.top - a.top - 26, B = b.bottom - a.top + 26, en = (x, y) => { const [px, py] = cen([x, y]); return px + T / 2 > L && px - T / 2 < R && py + T / 2 > A && py - T / 2 < B };
-    const libres = []; for (let y = 0; y < F; y++) for (let x = 0; x < C; x++) if (en(x, y)) m[y][x] = 0; else if (!m[y][x]) { const [px, py] = cen([x, y]); if (px > 30 && px < W - 30 && py > 70 && py < H - 40) libres.push([x, y]) }
+    const libres = []; for (let y = 0; y < F; y++) for (let x = 0; x < C; x++) if (!m[y][x]) { const [px, py] = cen([x, y]); if (px > 26 && px < W - 26 && py > 26 && py < H - 84) libres.push([x, y]) }
     const saca = lejos => { let q, k = 0; do q = libres[Math.random() * libres.length | 0]; while (q && lejos.some(o => Math.hypot(o[0] - q[0], o[1] - q[1]) < 5) && k++ < 60); return q };
     cris = []; for (let k = 0; k < 3; k++) { const q = saca(cris.map(c => c.q)); if (q) cris.push({ q, ya: false }) }
     caza = [0, 1].map(() => { const q = saca([]) || [1, 1]; return { q, p: cen(q), ruta: [] } });
@@ -270,11 +307,11 @@ if (!quieto) mundo3d().catch(() => {});
   }
   const ruta = (de, a) => { const k = q => q[0] + q[1] * C, v = new Map([[k(de), null]]), cola = [de]; for (let i = 0; i < cola.length; i++) { const q = cola[i]; if (q[0] === a[0] && q[1] === a[1]) { const r = []; let p = q; while (p) { r.unshift(p); p = v.get(k(p)) } return r.slice(1) } for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [q[0] + x, q[1] + y]; if (!S(...n) && !v.has(k(n))) { v.set(k(n), q); cola.push(n) } } } return [] };
   const eco = (x, y) => { ecos.push({ x, y, t: 0 }); if (ecos.length > 5) ecos.shift(); const d = [Math.floor((x - ox) / T), Math.floor((y - oy) / T)]; if (!S(...d)) caza.forEach(c => c.ruta = ruta(c.q, d)) };
-  const VEL = 470, VIDA = 2.4;
+  const VEL = 380, VIDA = 2.4;
   const ver = (x, y) => Math.max(luz, ...ecos.map(e => { const d = Math.hypot(x - e.x, y - e.y), r = e.t * VEL; return d < r ? lim(1 - (r - d) / 420, 0, 1) * lim((VIDA - e.t) * 1.2, 0, 1) : 0 }), raton ? lim(1 - Math.hypot(x - raton[0], y - raton[1]) / 130, 0, .6) : 0);
   function halo(x, y, r, st) { const q = mg.createRadialGradient(x / 4, y / 4, 0, x / 4, y / 4, r / 4); st.forEach(([p, a]) => q.addColorStop(lim(p, 0, 1), `rgba(0,0,0,${a})`)); mg.fillStyle = q; mg.fillRect(0, 0, masc.width, masc.height) }
   function pinta(dt, t) {
-    tAuto -= dt; if (dt && tAuto < 0) { tAuto = tocado ? 5 : 2.6; eco(W * (W < 860 ? .5 : .76), H * (W < 860 ? .78 : .5)) }
+    tAuto -= dt; if (dt && tAuto < 0) { tAuto = tocado ? 5 : 2.6; eco(W * .5, H * .5) }
     ecos.forEach(e => e.t += dt); ecos = ecos.filter(e => e.t < VIDA);
     mg.clearRect(0, 0, masc.width, masc.height); mg.fillStyle = `rgba(0,0,0,${.15 + luz * .8})`; mg.fillRect(0, 0, masc.width, masc.height);
     for (const e of ecos) { const r = e.t * VEL + 8, a = lim((VIDA - e.t) * 1.2, 0, 1); halo(e.x, e.y, r, [[(r - 420) / r, 0], [(r - 120) / r, a * .55], [1 - 10 / r, a], [1, 0]]) }
@@ -290,12 +327,12 @@ if (!quieto) mundo3d().catch(() => {});
   }
   sec.addEventListener('pointermove', e => { const b = sec.getBoundingClientRect(); raton = [e.clientX - b.left, e.clientY - b.top] }); sec.addEventListener('pointerleave', () => raton = null);
   sec.addEventListener('click', e => {
-    if (e.target.closest('.sala')) return; tocado = true; tAuto = 5; const b = sec.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (!quieto) eco(x, y);
+    if (e.target.closest('button') || !activa(sec)) return; tocado = true; tAuto = 5; const b = sec.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (!quieto) eco(x, y);
     const c = cris.find(c => !c.ya && Math.hypot(cen(c.q)[0] - x, cen(c.q)[1] - y) < Math.max(34, T * .7));
     if (c) { c.ya = true; const n = cris.filter(c => c.ya).length; $('#eco-estado').textContent = n === cris.length ? '¡Los tienes todos! Ahora intenta salir del laberinto en el juego completo.' : `Cristales: ${n} de ${cris.length}. Sigue escuchando.`; if (n === cris.length) luz = .9 }
     if (quieto) pinta(0, 0);
   });
-  $('#pulso').onclick = () => { tocado = true; tAuto = 5; if (quieto) { luz = 1; pinta(0, 0) } else eco(W * (.55 + Math.random() * .35), H * (W < 860 ? .6 + Math.random() * .3 : .2 + Math.random() * .6)) };
+  $('#pulso').onclick = () => { tocado = true; tAuto = 5; if (quieto) { luz = 1; pinta(0, 0) } else eco(W * (.15 + Math.random() * .7), H * (.15 + Math.random() * .7)) };
   const ini = () => { crear(); new ResizeObserver(crear).observe(sec); if (quieto) cristal.onload = () => pinta(0, 0); else bucle(sec, pinta) };
   (document.fonts?.ready ?? Promise.resolve()).then(ini);
 }
@@ -303,7 +340,7 @@ if (!quieto) mundo3d().catch(() => {});
 /* ---------- Catálogo y favoritos ---------- */
 const favs = new Set(leer('favoritos', []).filter?.(por) ?? []);
 {
-  const carta = j => `<article class="carta" data-id="${j.id}" style="--f:${j.foco ?? .5};--base:${j.base ?? '#10131f'}">
+  const carta = j => `<article class="carta" data-id="${j.id}" style="--f:${j.foco ?? .5};--base:${j.base ?? '#14151f'}">
     <button type="button" class="arte" data-ficha="${j.id}" aria-label="Ver ficha de ${j.nombre}"><span class="lamina">${j.propio ? `<span class="marco"><img class="capa" src="${M}${j.id}-fondo-s.webp" alt="" loading="lazy" decoding="async"></span><span class="sale"><img class="capa" src="${M}${j.id}-figura-s.webp" alt="" loading="lazy" decoding="async"></span>` : `<span class="marco"><img src="${M}${j.capturas[0]}" alt="" loading="lazy" decoding="async"></span>`}${j.nuevo ? '<span class="nuevo">Nuevo</span>' : ''}</span></button>
     <button type="button" class="fav" data-fav="${j.id}" aria-label="Guardar en mi colección: ${j.nombre}" aria-pressed="${favs.has(j.id)}">${ico('fav')}</button>
     <div class="datos"><div><h4>${j.nombre}</h4><span>${j.genero}</span></div><a class="jugar" href="${j.url}" target="_blank" rel="noopener" aria-label="Jugar a ${j.nombre}">${ico('play')}</a></div></article>`;
@@ -319,6 +356,7 @@ const favs = new Set(leer('favoritos', []).filter?.(por) ?? []);
     $('.invita').hidden = !!q || filtro === 'favs'; $('#propios').hidden = !$$('#propios .carta:not([hidden])').length; $('#bloque-aula').hidden = !$$('#de-aula .carta:not([hidden])').length;
     const v = $('#vacio'); v.hidden = n > 0; v.textContent = filtro === 'favs' && !favs.size ? 'Tu colección está vacía. Pulsa el corazón de un juego para guardarlo aquí.' : 'Ningún juego coincide. Prueba con otro nombre o cambia el filtro.';
   };
+  $('#cuantos').textContent = JUEGOS.length;
   $('#filtros').onclick = e => e.target.dataset.k && filtrar(e.target.dataset.k); busca.oninput = () => filtrar(); filtrar();
   $('#azar').onclick = () => abrirFicha(JUEGOS[Math.random() * JUEGOS.length | 0].id);
   document.addEventListener('click', e => {
@@ -328,7 +366,7 @@ const favs = new Set(leer('favoritos', []).filter?.(por) ?? []);
   });
   if (!quieto && matchMedia('(hover:hover) and (pointer:fine)').matches) $$('.arte').forEach(a => {
     const l = $('.lamina', a), j = por(a.dataset.ficha); let rel, k = 0;
-    a.addEventListener('pointermove', e => { const b = a.getBoundingClientRect(); l.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 18 + 'deg'); l.style.setProperty('--rx', (.5 - (e.clientY - b.top) / b.height) * 14 + 'deg') });
+    a.addEventListener('pointermove', e => { const b = a.getBoundingClientRect(); l.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 14 + 'deg'); l.style.setProperty('--rx', (.5 - (e.clientY - b.top) / b.height) * 14 + 'deg') });
     a.addEventListener('pointerleave', () => { l.style.setProperty('--rx', '0deg'); l.style.setProperty('--ry', '0deg'); clearInterval(rel); if (!j.propio) $('img', l).src = M + j.capturas[k = 0] });
     if (!j.propio && j.capturas.length > 1) a.addEventListener('pointerenter', () => { clearInterval(rel); rel = setInterval(() => $('img', l).src = M + j.capturas[k = (k + 1) % j.capturas.length], 1100) });
   });
@@ -338,11 +376,11 @@ const favs = new Set(leer('favoritos', []).filter?.(por) ?? []);
 function abrirFicha(id) {
   const j = por(id), d = $('#ficha'); if (!j) return;
   const fotos = (j.propio ? [`<div style="--f:${j.foco};background:${j.base}">${capas(j, '')}</div>`] : []).concat(j.capturas.map((c, i) => `<img src="${M}${c}" alt="Captura ${i + 1} de ${j.nombre}">`));
-  d.style.setProperty('--c', j.propio ? j.color : '#c1ff46');
+  
   d.innerHTML = `<div class="pasos">${fotos.length > 1 ? `<button type="button" class="redondo" data-p="-1" aria-label="Imagen anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="redondo" data-p="1" aria-label="Imagen siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}<button type="button" class="redondo" data-cerrar aria-label="Cerrar">${ico('x')}</button></div>
   <div class="galeria" tabindex="0" aria-label="Imágenes de ${j.nombre}">${fotos.join('')}</div>
   <div class="ficha-c"><h2 id="f-nombre">${j.nombre}</h2><p class="meta">${j.genero}, hecho con ${j.motor}</p><p class="grande">${j.resumen}</p>${j.detalles !== j.resumen ? `<p>${j.detalles}</p>` : ''}<h3>Cómo se juega</h3><p>${j.controles}</p>
-  <div class="acciones"><a class="boton" style="--b:var(--c)" href="${j.url}" target="_blank" rel="noopener">${ico('play')}Jugar</a>${j.tutorial ? `<a class="boton hueco" href="${j.tutorial}" target="_blank" rel="noopener">Ver tutoriales</a>` : ''}<button type="button" class="boton hueco" data-copia>Copiar enlace</button></div></div>`;
+  <div class="acciones"><a class="boton" href="${j.url}" target="_blank" rel="noopener">${ico('play')}Jugar</a>${j.tutorial ? `<a class="boton hueco" href="${j.tutorial}" target="_blank" rel="noopener">Ver tutoriales</a>` : ''}<button type="button" class="boton hueco" data-copia>Copiar enlace</button></div></div>`;
   d.showModal(); d.scrollTop = 0;
   const g = $('.galeria', d), mueve = n => g.scrollBy({ left: n * g.clientWidth, behavior: quieto ? 'auto' : 'smooth' });
   d.onclick = e => { const p = e.target.closest('[data-p]'); if (e.target === d || e.target.closest('[data-cerrar]')) d.close(); else if (p) mueve(+p.dataset.p); else if (e.target.closest('[data-copia]')) navigator.clipboard.writeText(j.url).then(() => avisar('Enlace copiado'), () => avisar(j.url)) };
@@ -356,6 +394,11 @@ function abrirFicha(id) {
   const coloca = p => { const i = Math.min(13, Math.floor(p)), f = p - i, a = ss[i], b = ss[Math.min(13, i + 1)], cx = s => s.offsetLeft + s.offsetWidth / 2, y = a.offsetHeight + (b.offsetHeight - a.offsetHeight) * f + Math.sin(f * Math.PI) * d.offsetHeight * .16; r.style.transform = `translate(${cx(a) + (cx(b) - cx(a)) * f - r.offsetWidth / 2}px,${-y}px) rotate(${Math.sin(f * Math.PI) * 10}deg)`; ss.forEach((s, k) => s.classList.toggle('si', k <= i)) };
   if (quieto) { const o = () => coloca(13); r.onload = o; addEventListener('resize', o); o() }
   else bucle(d, dt => { const b = d.getBoundingClientRect(), m = lim((innerHeight * .92 - b.top) / (innerHeight * .72), 0, 1) * 13; v += (m - v) * Math.min(1, dt * 6); if (Math.abs(m - v) < .01) v = m; coloca(v) });
+  // Móvil con los juegos: el personaje se sale de la pantalla
+  const mv = $('#movil'), pan = $('.pantalla', mv), sale = $('.sale', mv); let k = 0;
+  const pasa = () => { const j = PROPIOS[k++ % PROPIOS.length]; mv.style.setProperty('--f', j.foco); const [f, g] = capas(j).split('<img').slice(1).map(x => '<img' + x); pan.style.background = j.base; pan.innerHTML = f; sale.innerHTML = g };
+  pasa(); if (!quieto) { let t = 0; bucle(mv, dt => { t += dt; if (t > 3.2) { t = 0; pasa() } const b = mv.getBoundingClientRect(); mv.style.setProperty('--rx', lim((b.top + b.height / 2 - innerHeight / 2) / innerHeight, -1, 1) * -16 + 'deg') });
+    $('.panel').addEventListener('pointermove', e => { const b = $('.panel').getBoundingClientRect(); mv.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 34 + 'deg') }) }
   const f = $('#f-beta'), cs = $$('input,textarea', f), E = $('#b-estado');
   try { const p = JSON.parse(sessionStorage.getItem('mfr.beta') || '{}'); cs.forEach(c => c.value = p[c.id] ?? '') } catch {}
   f.oninput = () => { try { sessionStorage.setItem('mfr.beta', JSON.stringify(Object.fromEntries(cs.map(c => [c.id, c.value])))) } catch {} };
@@ -371,13 +414,22 @@ function abrirFicha(id) {
   const L = { metroid: 'Plataformas y coleccionables', isla: 'Cámaras y puesta en escena', escena3d: 'Primer escenario y prefabs', atardecer: 'Iluminación y partículas' };
   $('#lecciones').innerHTML = Object.entries(L).map(([id, t]) => { const j = por(id); return `<article><img src="${M}${j.capturas[0]}" alt="Captura de ${j.nombre}" loading="lazy" width="1480" height="925"><h4>${t}</h4><p>Con el proyecto ${j.nombre}</p><a href="${j.tutorial}" target="_blank" rel="noopener" aria-label="Ver tutoriales de ${j.nombre}">Ver tutoriales</a><a href="${j.url}" target="_blank" rel="noopener" aria-label="Probar ${j.nombre}">Probar</a></article>` }).join('');
   const c = $('#cine'), v = $('#viaje');
-  if (quieto) { v.style.setProperty('--c', '0%'); c.style.height = '100svh' }
-  else { bucle(c, () => v.style.setProperty('--c', (1 - lim(-(c.getBoundingClientRect().top - innerHeight * .35) / (innerHeight * .8), 0, 1)) * 16 + '%')); new IntersectionObserver(e => e[0].isIntersecting ? v.play().catch(() => {}) : v.pause()).observe(c) }
+  if (!quieto) {
+    bucle(c, () => { const p = lim(-c.getBoundingClientRect().top / (c.offsetHeight - innerHeight), 0, 1), s = p * p * (3 - 2 * p); c.style.setProperty('--z', (1 - s * .4).toFixed(4)); c.style.setProperty('--r', s * 60 + 'px') });
+    new IntersectionObserver(e => e[0].isIntersecting ? v.play().catch(() => {}) : v.pause()).observe(c);
+  }
+}
+
+/* ---------- Sobre mí: escenas 3D ---------- */
+if (!quieto) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); import('./sobre3d.js?v=6').then(m => m.default({ bucle, lim, esOscuro })).catch(() => {}) } }, { rootMargin: '900px' }).observe($('#sobre-mi'));
+{
+  // Los hitos se encienden al llegar a ellos
+  const ls = $$('#trayectoria li'); if (quieto) ls.forEach(l => l.classList.add('ya')); else bucle($('#trayectoria'), () => ls.forEach(l => { const b = l.getBoundingClientRect(); l.classList.toggle('ya', b.top + b.height / 2 < innerHeight * .68) }));
 }
 
 /* ---------- Enlaces antiguos que siguen funcionando ---------- */
 {
-  const ruta = () => { const k = { '#aula': 'aula', '#coleccion': 'favs' }[location.hash]; if (k) { filtrar(k); $('#explorar').scrollIntoView() } };
+  const ruta = () => { const k = { '#aula': 'aula', '#coleccion': 'favs' }[location.hash]; if (k) { filtrar(k); $('#explorar').scrollIntoView() } else if (location.hash === '#novedades') $('#destacados').scrollIntoView() };
   addEventListener('hashchange', ruta); ruta();
   if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }

@@ -5,17 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MFR Arcade: juega, crea y aprende</title>
 <meta name="description" content="Videojuegos gratis para el navegador creados por Moisés Fernández Ruiz y proyectos de aula del IES Cura Valera. Estrena Photon Lab, Gravity Shift y Echo Runner, únete a los beta testers y aprende Unity.">
-<meta name="theme-color" content="#0a0d1c">
+<meta name="theme-color" content="#f6f7fc">
+<script>try{if(localStorage.getItem("mfr.claro")==="false")document.documentElement.classList.add("oscuro")}catch{}</script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./marca.svg">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="preload" href="./media/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./media/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./media/bitrush-fondo.webp" as="image">
 <link rel="preload" href="./media/bitrush-figura.webp" as="image">
-<link rel="stylesheet" href="./estilo.css?v=4">
+<link rel="stylesheet" href="./estilo.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="l-atom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5"></path><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5"></path></g></symbol>
+<symbol id="l-cpu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2"></path><path d="M12 2v2"></path><path d="M17 20v2"></path><path d="M17 2v2"></path><path d="M2 12h2"></path><path d="M2 17h2"></path><path d="M2 7h2"></path><path d="M20 12h2"></path><path d="M20 17h2"></path><path d="M20 7h2"></path><path d="M7 20v2"></path><path d="M7 2v2"></path><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="8" y="8" width="8" height="8" rx="1"></rect></g></symbol>
+<symbol id="l-graduation-cap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path><path d="M22 10v6"></path><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path></g></symbol>
+<symbol id="l-scroll-text" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"></path><path d="M15 8h-5"></path><path d="M19 17V5a2 2 0 0 0-2-2H4"></path><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"></path></g></symbol>
+<symbol id="l-microscope" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"></path><path d="M3 22h18"></path><path d="M14 22a7 7 0 1 0 0-14h-1"></path><path d="M9 14h2"></path><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"></path><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"></path></g></symbol>
+<symbol id="l-presentation" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"></path><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path><path d="m7 21 5-5 5 5"></path></g></symbol>
+<symbol id="l-map-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></g></symbol>
+<symbol id="l-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></g></symbol>
+<symbol id="l-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></g></symbol>
+<symbol id="l-server" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"></rect><rect width="20" height="8" x="2" y="14" rx="2" ry="2"></rect><line x1="6" x2="6.01" y1="6" y2="6"></line><line x1="6" x2="6.01" y1="18" y2="18"></line></g></symbol>
+<symbol id="l-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></g></symbol>
+<symbol id="l-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"></path><path d="M20.7 3.3 9.34 14.66"></path></g></symbol>
+<symbol id="l-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></g></symbol>
+<symbol id="l-smartphone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect><path d="M12 18h.01"></path></g></symbol>
+<symbol id="l-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"></path></g></symbol>
+<symbol id="l-gamepad-2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"></line><line x1="8" x2="8" y1="9" y2="13"></line><line x1="15" x2="15.01" y1="12" y2="12"></line><line x1="18" x2="18.01" y1="10" y2="10"></line><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"></path></g></symbol>
+<symbol id="l-arrow-up-right" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></g></symbol>
+<symbol id="l-arrow-right" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></g></symbol>
+<symbol id="l-izq" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></symbol>
+<symbol id="l-der" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></symbol>
+<symbol id="l-luna" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20.500 14.200A8.700 8.700 0 1 1 9.800 3.500a7 7 0 0 0 10.700 10.700z"/></symbol>
+<symbol id="l-sol" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.300" fill="currentColor" fill-opacity=".22"/><path d="M12 2v2.200M12 19.800V22M2 12h2.200M19.800 12H22M4.900 4.900l1.600 1.600M17.500 17.500l1.600 1.600M4.900 19.100l1.600-1.600M17.500 6.500l1.600-1.600"/></g></symbol>
+<symbol id="l-mueve" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><circle cx="16.500" cy="12" r="5" fill="currentColor" fill-opacity=".22"/><path class="estela" d="M3 7.500h7M1.500 12H8M4.500 16.500H10"/></g></symbol>
+<symbol id="l-calma" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><circle cx="12" cy="12" r="9.500" fill="currentColor" fill-opacity=".22"/><path d="M9.700 9v6M14.300 9v6"/></g></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.2v15.6c0 1 1.1 1.6 2 1.1l12.6-7.8c.8-.5.8-1.7 0-2.2L8 3.1c-.9-.5-2 .1-2 1.1z"/></symbol>
 <symbol id="i-pausa" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
 <symbol id="i-fav" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M12 20.5 3.6 12a5.3 5.3 0 0 1 7.5-7.5l.9.9.9-.9a5.3 5.3 0 0 1 7.5 7.5z"/></symbol>
@@ -28,11 +53,11 @@
 <a class="salto" href="#explorar">Ir a los juegos</a>
 
 <header class="barra">
-  <a class="marca" href="#inicio" aria-label="MFR Arcade, inicio"><img src="./marca.svg" alt="" width="34" height="25"><span>MFR Arcade</span></a>
+  <a class="marca" href="#inicio" aria-label="MFR Arcade, inicio"><img src="./marca.svg" alt="" width="52" height="38"><span>MFR <em>ARCADE</em></span></a>
   <nav id="menu" aria-label="Principal">
-    <a href="#novedades">Novedades</a><a href="#explorar">Juegos</a><a href="#academia">Academia</a><a href="#sobre-mi">Sobre mí</a><a class="beta" href="#beta-testers">Beta Testers</a>
-    <button type="button" id="quieto" aria-pressed="false">Reducir movimiento</button>
+    <a href="#destacados">Destacados</a><a href="#explorar">Explorar</a><a href="#academia">Academia</a><a href="#sobre-mi">Sobre mí</a><a class="beta" href="#beta-testers"><svg aria-hidden="true"><use href="#l-gamepad-2"/></svg>Beta Testers</a>
   </nav>
+  <div class="ajustes"><button type="button" id="tema"></button><button type="button" id="quieto"></button></div>
   <button type="button" id="abrir-menu" class="redondo" aria-label="Menú" aria-expanded="false" aria-controls="menu"><svg><use href="#i-menu"/></svg></button>
 </header>
 
@@ -42,64 +67,47 @@
     <div class="respaldo" id="respaldo" aria-hidden="true"><img class="fondo" src="./media/bitrush-fondo.webp" alt=""><img class="figura" src="./media/bitrush-figura.webp" alt=""></div>
     <canvas id="mundo" aria-hidden="true"></canvas>
     <div class="velo" aria-hidden="true"></div>
+    <button type="button" class="flecha izq" id="h-ant" aria-label="Juego anterior"><svg aria-hidden="true"><use href="#l-izq"/></svg></button>
+    <button type="button" class="flecha der" id="h-sig" aria-label="Juego siguiente"><svg aria-hidden="true"><use href="#l-der"/></svg></button>
     <div class="portada-ui">
       <h1 class="oculto">MFR Arcade, videojuegos de Moisés Fernández Ruiz</h1>
       <div class="titular" id="titular">
-        <h2 id="h-nombre">BitRush</h2>
+        <h2 id="h-nombre">BIT<em>RUSH</em></h2>
         <p id="h-resumen">Salta entre plataformas, desafía la gravedad y conquista 25 circuitos en cinco mundos.</p>
         <div class="acciones"><a class="boton" id="h-jugar" href="https://frmoisesfr.github.io/orbitRush/" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Jugar</a><button type="button" class="boton hueco" id="h-ficha">Ver ficha</button></div>
       </div>
-      <div class="selector">
-        <p>Ocho juegos propios, gratis y sin instalar nada</p>
-        <div class="tira"><div class="minis" id="minis" role="group" aria-label="Elegir juego destacado"></div>
+      <div class="selector"><div class="minis" id="minis" role="group" aria-label="Elegir juego destacado"></div>
         <button type="button" class="redondo" id="pausa" aria-label="Pausar el pase automático"><svg><use href="#i-pausa"/></svg></button></div>
-      </div>
     </div>
   </div>
 </section>
 
-<section id="novedades" class="foton" aria-labelledby="t-nuevos">
-  <div class="ancho">
-    <h2 id="t-nuevos" class="gigante">Tres juegos nuevos. Empieza a jugarlos aquí mismo.</h2>
-    <div class="foton-rejilla">
-      <div class="texto">
-        <h3><img src="./media/photon-logo.webp" width="900" height="346" alt="Photon Lab"></h3>
-        <p>Dirige los haces de luz con espejos, prismas y filtros para devolver la energía al laboratorio.</p>
-        <p class="pista" id="foton-estado" role="status">Toca los espejos para girarlos y enciende los tres receptores.</p>
-        <div class="acciones"><a class="boton" style="--b:#ffc94d" href="https://frmoisesfr.github.io/photon-lab/" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Jugar a Photon Lab</a><button type="button" class="boton hueco" data-ficha="photon">Ver ficha</button></div>
-      </div>
-      <svg id="tablero" viewBox="-10 -10 720 520" role="group" aria-label="Puzle de luz"></svg>
-    </div>
+<section id="destacados" class="destacados" aria-labelledby="t-dest">
+  <div class="ancho cabeza"><h2 id="t-dest" class="titulo"><i></i>Juegos destacados</h2>
+    <div class="mandos"><button type="button" class="redondo" id="d-ant" aria-label="Destacado anterior"><svg aria-hidden="true"><use href="#l-izq"/></svg></button><button type="button" class="redondo" id="d-sig" aria-label="Destacado siguiente"><svg aria-hidden="true"><use href="#l-der"/></svg></button></div></div>
+  <div class="carrusel" id="carrusel" tabindex="0" role="group" aria-roledescription="carrusel" aria-label="Juegos destacados">
+    <article class="diapo" aria-label="Gravity Shift"><div class="tarjeta">
+      <div class="info"><p class="genero">Plataformas</p><h3>GRAVITY <em>SHIFT</em></h3><p>Invierte la gravedad para caminar por el techo, esquiva los pinchos y recoge cristales. Tiene 24 niveles en seis mundos, un modo sin fin y un reto diario.</p><p class="pista">Pruébalo: toca el escenario para cambiar la gravedad.</p><div class="acciones"><a class="boton" href="https://frmoisesfr.github.io/gravity-shift/" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Jugar</a><button type="button" class="boton hueco" data-ficha="gravity">Ver ficha</button></div></div>
+      <div class="mini-juego pista-robot" id="gravedad"><canvas id="robot" aria-hidden="true"></canvas>
+        <p class="marcador"><img src="./media/gs-cristal.webp" alt="Cristales:" width="30" height="30"><b id="g-n">0</b><span>Récord <b id="g-r">0</b></span></p>
+        <div class="mundos" role="group" aria-label="Mundo"><button type="button" aria-pressed="true">Pradera</button><button type="button" aria-pressed="false">Ciudad</button><button type="button" aria-pressed="false">Espacio</button></div>
+        <button type="button" class="girar" id="girar"><svg><use href="#i-giro"/></svg>Gravedad</button></div>
+    </div></article>
+    <article class="diapo" aria-label="Echo Runner"><div class="tarjeta">
+      <div class="info"><p class="genero">Puzle y sigilo</p><h3>ECHO <em>RUNNER</em></h3><p>Estás en un laberinto a oscuras. Cada pulso sonoro te enseña el camino durante unos segundos, pero también alerta a los enemigos.</p><p class="pista" id="eco-estado" role="status">Pruébalo: toca la oscuridad para lanzar un pulso y atrapa los tres cristales.</p><div class="acciones"><a class="boton" href="https://frmoisesfr.github.io/echo-runner/" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Jugar</a><button type="button" class="boton hueco" data-ficha="echo">Ver ficha</button></div></div>
+      <div class="mini-juego eco" id="eco"><canvas id="laberinto" aria-hidden="true"></canvas><button type="button" class="girar" id="pulso">Lanzar pulso</button></div>
+    </div></article>
+    <article class="diapo" aria-label="Photon Lab"><div class="tarjeta">
+      <div class="info"><p class="genero">Puzle de luz</p><h3>PHOTON <em>LAB</em></h3><p>Dirige los haces de luz con espejos, prismas y filtros para devolver la energía al laboratorio.</p><p class="pista" id="foton-estado" role="status">Pruébalo: toca los espejos para girarlos y enciende los tres receptores.</p><div class="acciones"><a class="boton" href="https://frmoisesfr.github.io/photon-lab/" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Jugar</a><button type="button" class="boton hueco" data-ficha="photon">Ver ficha</button></div></div>
+      <div class="mini-juego foton"><svg id="tablero" viewBox="-14 -14 728 528" role="group" aria-label="Puzle de luz"></svg></div>
+    </div></article>
   </div>
-</section>
-
-<section class="gravedad" id="gravedad" aria-label="Gravity Shift">
-  <div class="ancho cabecera">
-    <h3><img src="./media/gravity-logo.webp" width="900" height="662" alt="Gravity Shift" loading="lazy"></h3>
-    <div><p>Un pequeño robot invierte la gravedad para caminar por el techo, esquivar obstáculos y recoger cristales de energía. Le esperan 24 niveles en seis mundos, un modo sin fin y un reto diario.</p>
-    <div class="acciones"><a class="boton" style="--b:#ffc21a" href="https://frmoisesfr.github.io/gravity-shift/" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Jugar a Gravity Shift</a><button type="button" class="boton hueco" data-ficha="gravity">Ver ficha</button></div></div>
-  </div>
-  <div class="pista-robot">
-    <canvas id="robot" aria-hidden="true"></canvas>
-    <p class="marcador"><img src="./media/gs-cristal.webp" alt="Cristales:" width="30" height="30"><b id="g-n">0</b><span>Récord <b id="g-r">0</b></span></p>
-    <div class="mundos" role="group" aria-label="Mundo"><button type="button" aria-pressed="true">Pradera</button><button type="button" aria-pressed="false">Ciudad</button><button type="button" aria-pressed="false">Espacio</button></div>
-    <button type="button" class="girar" id="girar"><svg><use href="#i-giro"/></svg>Gravedad</button>
-  </div>
-</section>
-
-<section class="eco" id="eco" aria-label="Echo Runner">
-  <canvas id="laberinto" aria-hidden="true"></canvas>
-  <div class="sala" id="sala">
-    <h3><img src="./media/echo-logo.webp" width="1100" height="163" alt="Echo Runner" loading="lazy"></h3>
-    <p>Estás en un laberinto a oscuras. Cada pulso sonoro te enseña el camino durante unos segundos, pero también alerta a los enemigos.</p>
-    <p class="pista" id="eco-estado" role="status">Toca la oscuridad para lanzar un pulso y atrapa los tres cristales.</p>
-    <div class="acciones"><a class="boton" style="--b:#4fdcff" href="https://frmoisesfr.github.io/echo-runner/" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Jugar a Echo Runner</a><button type="button" class="boton hueco" id="pulso">Lanzar pulso</button><button type="button" class="boton hueco" data-ficha="echo">Ver ficha</button></div>
-  </div>
+  <div class="puntos" id="puntos" role="group" aria-label="Elegir destacado"></div>
 </section>
 
 <section id="explorar" class="catalogo" aria-labelledby="t-juegos">
   <div class="ancho">
-    <h2 id="t-juegos" class="gigante">Elige tu próxima partida</h2>
+    <h2 id="t-juegos" class="titulo"><i></i>Explorar Juegos <small id="cuantos"></small></h2>
     <div class="controles">
       <label class="busca"><span class="oculto">Buscar un juego</span><input id="buscar" type="search" placeholder="Busca por nombre o género" autocomplete="off"></label>
       <div class="filtros" id="filtros" role="group" aria-label="Filtrar juegos"></div>
@@ -113,66 +121,77 @@
 </section>
 
 <section id="beta-testers" class="beta-zona" aria-labelledby="t-beta">
-  <div class="ancho">
-    <h2 id="t-beta" class="gigante">Juega antes que nadie</h2>
-    <div class="dias" id="dias" aria-hidden="true"></div>
-    <div class="dos">
-      <div class="texto">
-        <p class="grande">Buscamos beta testers con Android. Cuéntanos qué te divierte, dónde te atascas y qué cambiarías.</p>
-        <p>Rellena el formulario y envía el correo. Si recibes una invitación, únete a la prueba en Google Play. Desde ese día, mantén tu inscripción y prueba el juego a diario durante 14 días seguidos.</p>
-        <p>El programa es gratuito. Al participar, recibirás beneficios exclusivos cuando el juego se publique en Google Play.</p>
+  <div class="ancho"><div class="panel">
+    <div class="panel-dos">
+      <div class="beta-texto">
+        <h2 id="t-beta" class="titular-b">Beta <em>Testers</em></h2>
+        <p class="grande">¿Quieres probar nuestros videojuegos antes que nadie?</p>
+        <p>Buscamos jugadores y desarrolladores con Android. El programa es gratuito y, al participar, recibirás beneficios exclusivos cuando el juego se publique en Google Play.</p>
+        <ol class="pasos-b">
+          <li><span><svg aria-hidden="true"><use href="#l-send"/></svg></span><div><b>Pide tu plaza</b>Rellena el formulario y envía el correo.</div></li>
+          <li><span><svg aria-hidden="true"><use href="#l-smartphone"/></svg></span><div><b>Únete a la prueba</b>Si recibes una invitación, acéptala en Google Play.</div></li>
+          <li><span><svg aria-hidden="true"><use href="#l-gamepad-2"/></svg></span><div><b>Juega 14 días seguidos</b>Cuéntanos qué te divierte, dónde te atascas y qué cambiarías.</div></li>
+        </ol>
       </div>
+      <div class="movil" id="movil" aria-hidden="true"><div class="aparato"><div class="pantalla"></div><div class="sale"></div></div></div>
       <form id="f-beta">
+        <h3><svg aria-hidden="true"><use href="#l-mail"/></svg>Solicita tu plaza</h3>
         <label for="b-alias">Nombre o apodo</label><input id="b-alias" name="alias" autocomplete="nickname" maxlength="50" required pattern=".*\S.*" placeholder="Tu nombre de jugador">
         <label for="b-email">Correo de tu cuenta de Google (Android)</label><input id="b-email" name="email" type="email" autocomplete="email" maxlength="120" required placeholder="tu@correo.com">
-        <label for="b-texto">¿Qué te gustaría probar y por qué?</label><textarea id="b-texto" name="message" rows="3" maxlength="300" required></textarea>
-        <div class="acciones"><button class="boton tinta" value="correo">Preparar correo</button><button class="boton hueco" value="copiar">Copiar solicitud</button></div>
+        <label for="b-texto">Breve descripción de tu solicitud</label><textarea id="b-texto" name="message" rows="3" maxlength="300" required placeholder="¿Qué te gustaría probar y por qué?"></textarea>
         <p id="b-estado" role="status">Se abrirá un borrador para frmoisesfr.dev@gmail.com. Tendrás que enviarlo para solicitar tu plaza. La web no almacena tus datos.</p>
+        <div class="acciones"><button class="boton tinta" value="correo"><svg aria-hidden="true"><use href="#l-send"/></svg>Preparar correo</button><button class="boton llano" value="copiar"><svg aria-hidden="true"><use href="#l-copy"/></svg>Copiar solicitud</button></div>
       </form>
     </div>
-  </div>
+    <div class="dias" id="dias" aria-hidden="true"></div>
+  </div></div>
 </section>
 
 <section id="academia" class="academia" aria-labelledby="t-academia">
   <div class="cine" id="cine"><div class="marco">
     <video id="viaje" muted playsinline loop preload="none" poster="./media/portada.webp" src="./media/viaje.mp4"></video>
-    <div class="cine-texto"><h2 id="t-academia" class="gigante">De jugar a crear</h2><p>¿Cómo se ilumina una escena al atardecer? ¿Qué cambia al mover la cámara? Prueba los proyectos de clase y sigue los videotutoriales de Unity y C#.</p></div>
+    <div class="cine-velo"></div><div class="cine-texto"><h2 id="t-academia" class="titular-b">De jugar <br>a <em>crear.</em></h2><p>¿Cómo se ilumina una escena al atardecer? ¿Qué cambia al mover la cámara? Prueba los proyectos de clase y sigue los videotutoriales de Unity y C#.</p></div>
   </div></div>
-  <div class="ancho" id="tutoriales"><h3 class="sub">Videotutoriales</h3><div class="lecciones" id="lecciones"></div></div>
+  <div class="ancho" id="tutoriales"><h3 class="titulo"><i></i>Videotutoriales</h3><div class="lecciones" id="lecciones"></div></div>
 </section>
 
 <section id="sobre-mi" class="mi" aria-labelledby="t-mi">
-  <div class="ancho mi-rejilla">
-    <div class="retrato"><img src="./media/moises.webp" width="568" height="751" alt="Moisés Fernández Ruiz" loading="lazy"></div>
-    <div class="texto">
-      <h2 id="t-mi" class="gigante">Moisés Fernández Ruiz</h2>
-      <p class="grande">Soy profesor de Informática en el IES Cura Valera, en Huércal-Overa. Llevo más de diez años enseñando a programar y he acompañado a más de 200 alumnos.</p>
-      <p>En mis clases, una idea empieza a tomar forma cuando la podemos jugar. Aquí comparto mis videojuegos y los proyectos que desarrollamos en el aula.</p>
-      <p class="redes"><a href="https://github.com/frmoisesfr" target="_blank" rel="noopener">GitHub</a><a href="https://play.unity.com/es/user/dcfae520-bb99-4b41-a4a0-7d4afb528ec2" target="_blank" rel="noopener">Unity Play</a><a href="https://youtube.com/user/frMoisesfr" target="_blank" rel="noopener">YouTube</a><a href="https://instagram.com/frMoisesfr" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/frMoisesfr" target="_blank" rel="noopener">X</a><a href="https://iescuravalera.es/tour" target="_blank" rel="noopener">Tour del IES</a></p>
+  <div class="ancho">
+    <div class="bio-dos">
+      <div class="bio">
+        <div class="retrato"><img src="./media/perfil.webp" width="172" height="215" alt="Moisés Fernández Ruiz" loading="lazy"></div>
+        <div class="nombre"><small>Sobre mí</small><h2 id="t-mi">Moisés <br><em>Fernández Ruiz</em></h2></div>
+        <p>Soy profesor de Informática en el IES Cura Valera, en Huércal-Overa. Llevo más de diez años enseñando a programar y he acompañado a más de 200 alumnos.</p>
+        <p>En mis clases, una idea empieza a tomar forma cuando la podemos jugar. Aquí comparto mis videojuegos y los proyectos que desarrollamos en el aula.</p>
+        <p class="redes"><a href="https://github.com/frmoisesfr" target="_blank" rel="noopener">GitHub<svg aria-hidden="true"><use href="#l-arrow-up-right"/></svg></a><a href="https://play.unity.com/es/user/dcfae520-bb99-4b41-a4a0-7d4afb528ec2" target="_blank" rel="noopener">Unity Play<svg aria-hidden="true"><use href="#l-arrow-up-right"/></svg></a><a href="https://youtube.com/user/frMoisesfr" target="_blank" rel="noopener">YouTube<svg aria-hidden="true"><use href="#l-arrow-up-right"/></svg></a><a href="https://instagram.com/frMoisesfr" target="_blank" rel="noopener">Instagram<svg aria-hidden="true"><use href="#l-arrow-up-right"/></svg></a><a href="https://x.com/frMoisesfr" target="_blank" rel="noopener">X<svg aria-hidden="true"><use href="#l-arrow-up-right"/></svg></a><a href="https://iescuravalera.es/tour" target="_blank" rel="noopener">Tour del IES<svg aria-hidden="true"><use href="#l-arrow-up-right"/></svg></a></p>
+      </div>
+      <div class="carrera"><div class="carrera-t"><h3>Mi trayectoria</h3><span>1999 <svg aria-hidden="true"><use href="#l-arrow-right"/></svg> Actualidad</span></div>
+        <div class="lienzo-3d"><canvas id="c-via" aria-hidden="true"></canvas><ol class="viaje" id="trayectoria">
+<li><span class="hito" aria-hidden="true"><svg aria-hidden="true"><use href="#l-atom"/></svg></span><div><small>1999, formación inicial</small><h4>Bachillerato Científico y Tecnológico</h4></div></li>
+<li><span class="hito" aria-hidden="true"><svg aria-hidden="true"><use href="#l-cpu"/></svg></span><div><small>Formación universitaria</small><h4>Ingeniería Técnica en Informática de Sistemas</h4></div></li>
+<li><span class="hito" aria-hidden="true"><svg aria-hidden="true"><use href="#l-graduation-cap"/></svg></span><div><small>Formación universitaria</small><h4>Ingeniería en Informática</h4></div></li>
+<li><span class="hito" aria-hidden="true"><svg aria-hidden="true"><use href="#l-scroll-text"/></svg></span><div><small>Posgrado</small><h4>Diploma de Estudios Avanzados (DEA)</h4></div></li>
+<li><span class="hito" aria-hidden="true"><svg aria-hidden="true"><use href="#l-microscope"/></svg></span><div><small>Investigación</small><h4>Becario investigador</h4><p>Universidad de Granada (UGR)</p></div></li>
+<li><span class="hito" aria-hidden="true"><svg aria-hidden="true"><use href="#l-presentation"/></svg></span><div><small>Actualidad, docencia</small><h4>Profesor Técnico de Informática</h4><p>Junta de Andalucía</p></div></li>
+        </ol></div></div>
     </div>
-  </div>
-  <div class="ancho cv">
-    <div><h3 class="sub">Mi trayectoria</h3><ol>
-      <li><b>Bachillerato Científico y Tecnológico</b><span>1999, formación inicial</span></li>
-      <li><b>Ingeniería Técnica en Informática de Sistemas</b><span>Formación universitaria</span></li>
-      <li><b>Ingeniería en Informática</b><span>Formación universitaria</span></li>
-      <li><b>Diploma de Estudios Avanzados (DEA)</b><span>Posgrado</span></li>
-      <li><b>Becario investigador</b><span>Universidad de Granada (UGR)</span></li>
-      <li><b>Profesor Técnico de Informática</b><span>Junta de Andalucía, actualidad</span></li></ol></div>
-    <div><h3 class="sub">Mi recorrido por las aulas</h3><ul>
-      <li><b>IES Al-Ándalus</b><span>Almuñécar</span></li><li><b>IES Jerez y Caballero</b><span>Hinojosa del Duque</span></li><li><b>IES Cura Valera</b><span>Huércal-Overa</span></li></ul></div>
-    <div><h3 class="sub">Habilidades</h3><ul>
-      <li><b>Hardware y fabricación digital</b><span>Impresión 3D, cortadora láser y robótica</span></li><li><b>Software y web</b><span>Aplicaciones web, WordPress y Moodle</span></li><li><b>Sistemas y videojuegos</b><span>Gestión de VPS, automatización de sistemas, Unity y C#</span></li></ul></div>
+    <div class="aulas"><h3>Mi recorrido por las aulas</h3>
+      <div class="lienzo-3d"><canvas id="c-aulas" aria-hidden="true"></canvas><ul id="aulas">
+        <li><span class="hueco3d"></span><b><svg aria-hidden="true"><use href="#l-map-pin"/></svg>IES Al-Ándalus</b><span>Almuñécar</span></li><li><span class="hueco3d"></span><b><svg aria-hidden="true"><use href="#l-map-pin"/></svg>IES Jerez y Caballero</b><span>Hinojosa del Duque</span></li><li><span class="hueco3d"></span><b><svg aria-hidden="true"><use href="#l-map-pin"/></svg>IES Cura Valera</b><span>Huércal-Overa</span></li></ul></div></div>
+    <div class="habs"><h3>Habilidades</h3><div class="habs-r" id="habilidades"><canvas id="c-habs" aria-hidden="true"></canvas>
+<div class="hab"><span class="hueco3d"></span><h4><svg aria-hidden="true"><use href="#l-box"/></svg>Hardware y fabricación digital</h4><ul><li>Hardware</li><li>Impresión 3D</li><li>Cortadora láser</li><li>Robótica</li></ul></div>
+<div class="hab"><span class="hueco3d"></span><h4><svg aria-hidden="true"><use href="#l-globe"/></svg>Software y web</h4><ul><li>Software</li><li>Aplicaciones web</li><li>WordPress</li><li>Moodle</li></ul></div>
+<div class="hab"><span class="hueco3d"></span><h4><svg aria-hidden="true"><use href="#l-server"/></svg>Sistemas y videojuegos</h4><ul><li>Gestión de VPS</li><li>Automatización de sistemas</li><li>Unity</li><li>C#</li></ul></div>
+    </div></div>
   </div>
 </section>
 </main>
 
-<footer class="pie"><div class="ancho"><p class="rotulo" aria-hidden="true">MFR Arcade</p>
-<p class="enlaces"><span>Juega. Crea. Aprende.</span><a href="#explorar">Juegos</a><a href="#beta-testers">Beta Testers</a><a href="#sobre-mi">Sobre mí</a><a href="https://educa.iescuravalera.es/" target="_blank" rel="noopener">IES Cura Valera</a><a href="#inicio">Volver arriba</a></p></div></footer>
+<footer class="pie"><div class="ancho"><a class="marca" href="#inicio" aria-label="MFR Arcade, inicio"><img src="./marca.svg" alt="" width="52" height="38"><span>MFR <em>ARCADE</em></span></a><span class="lema">Juega. Crea. Aprende.</span><a href="#explorar">Explorar</a><a href="#beta-testers">Beta Testers</a><a href="#sobre-mi">Sobre mí</a><a href="https://educa.iescuravalera.es/" target="_blank" rel="noopener">IES Cura Valera</a><a href="#inicio">Volver arriba</a></div></footer>
 
 <dialog id="ficha" aria-labelledby="f-nombre"></dialog>
 <div id="aviso" role="status"></div>
-<script src="./juegos.js?v=4"></script>
-<script src="./app.js?v=4"></script>
+<script src="./juegos.js?v=6"></script>
+<script src="./app.js?v=6"></script>
 </body>
 </html>
