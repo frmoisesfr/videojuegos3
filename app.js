@@ -210,7 +210,7 @@ const activa = el => !el.closest('.diapo') || el.closest('.diapo').classList.con
   c.addEventListener('click', e => { if (E.modo3d) return; const i = ds.indexOf(e.target.closest('.diapo')); if (i >= 0 && i !== E.act && !e.target.closest('a')) { e.preventDefault(); e.stopPropagation(); E.ir(i) } }, true);
   let x0, y0; sec.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: true });
   sec.addEventListener('touchend', e => { if (!E.modo3d) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy)) E.ir(E.act + (dx < 0 ? 1 : -1)) });
-  if (!quieto) import('./arcade3d.js?v=7').then(m => m.default({ bucle, lim, esOscuro, salida, estado: E })).catch(e => console.warn('Sin recreativas 3D:', e));
+  if (!quieto) import('./arcade3d.js?v=8').then(m => m.default({ bucle, lim, esOscuro, salida, estado: E })).catch(e => console.warn('Sin recreativas 3D:', e));
 }
 
 /* ---------- Photon Lab: puzle de espejos ---------- */
@@ -436,9 +436,9 @@ function abrirFicha(id) {
 $('#n-juegos').textContent = JUEGOS.length;
 new IntersectionObserver((e, o) => {
   if (!e[0].isIntersecting) return; o.disconnect();
-  import('./figuras.js?v=7').then(({ pixeles }) => {
+  import('./figuras.js?v=8').then(({ pixeles }) => {
     $$('#habilidades li').forEach(l => l.innerHTML = `<span>${pixeles(l.dataset.f)}${l.textContent}</span>`);
-    if (!quieto) return import('./sobre3d.js?v=7').then(m => m.default({ bucle, lim, esOscuro }));
+    if (!quieto) return import('./sobre3d.js?v=8').then(m => m.default({ bucle, lim, esOscuro }));
   }).catch(e => { document.documentElement.classList.remove('sobre3d'); console.warn('Sin escenas 3D:', e) });
 }, { rootMargin: '1400px' }).observe($('#sobre-mi'));
 if (!quieto) {

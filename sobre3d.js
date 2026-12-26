@@ -1,8 +1,8 @@
 // Escenas 3D de «Sobre mí»: retrato, trayectoria, recorrido por las aulas y habilidades.
 // Un solo renderizador dibuja las cuatro y copia el resultado en cada <canvas> del documento.
 import * as T from './lib/three.js';
-import { MAPA } from './figuras.js?v=7';
-import { azar, suave, mezcla, vivo, redonda, lambert, cubos, figura, luces } from './kit3d.js?v=7';
+import { MAPA } from './figuras.js?v=8';
+import { azar, suave, mezcla, vivo, redonda, lambert, cubos, figura, luces } from './kit3d.js?v=8';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), S = new T.Vector3(), C = new T.Color(), V = new T.Vector3();

@@ -210,8 +210,8 @@ form label{display:block;font-weight:700;font-size:16px;margin:12px 0 5px}form i
 /* Perfiles: solo el icono de cada sitio */
 .redes{display:flex;flex-wrap:wrap;gap:12px}.redes a{--c:var(--fg);width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--surface);color:var(--c);box-shadow:0 0 0 1px var(--line),var(--sombra);transition:transform .25s cubic-bezier(.2,1.8,.4,1),background .2s,color .2s}
 .redes svg{width:27px;height:27px}.redes a:hover{transform:translateY(-6px) rotate(-6deg);background:var(--h,var(--c));color:#fff}
-.r-youtube{--c:#ff0033!important}.r-instagram{background:radial-gradient(circle at 28% 108%,#ffd45c 6%,#ff543e 40%,#c837ab 68%,#5b51d8)!important;color:#fff!important}.r-ies{--c:var(--active)!important}
-.r-github,.r-unity,.r-x{--h:#151433}.oscuro :is(.r-github,.r-unity,.r-x){--h:#fff}.oscuro :is(.r-github,.r-unity,.r-x,.r-ies):hover{color:#151433}
+.r-youtube{--c:#ff0033!important}.r-instagram{background:radial-gradient(circle at 28% 108%,#ffd45c 6%,#ff543e 40%,#c837ab 68%,#5b51d8)!important;color:#fff!important}.r-ies{background:#fff!important}.redes img{width:38px;height:38px}
+.r-github,.r-unity,.r-x{--h:#151433}.oscuro :is(.r-github,.r-unity,.r-x){--h:#fff}.oscuro :is(.r-github,.r-unity,.r-x):hover{color:#151433}
 .mi h3{font:800 clamp(1.4rem,2.3vw,2.2rem)/1.2 var(--tit);letter-spacing:-.055em}
 .carrera-t{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:16px}.carrera-t span{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--active)}.carrera-t svg{width:17px;height:17px}
 #c-via,#c-aulas,#c-habs,.riel,.forja,.lugares{display:none}

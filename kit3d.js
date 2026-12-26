@@ -1,6 +1,6 @@
 // Piezas comunes de las escenas 3D
 import * as T from './lib/three.js';
-import { FIG, COLOR } from './figuras.js?v=7';
+import { FIG, COLOR } from './figuras.js?v=8';
 
 export const azar = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x) };
 export const suave = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t) };
